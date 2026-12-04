@@ -11,7 +11,7 @@ export default async function LoginPage({
   searchParams: Search;
 }) {
   const session = await auth();
-  if (session) redirect("/");
+  if (session?.user?.email) redirect("/");
 
   const params = await searchParams;
   const denied =

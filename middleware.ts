@@ -8,13 +8,15 @@ export default auth((req) => {
 
   if (isAuthApi) return NextResponse.next();
 
-  if (!req.auth && !isLogin) {
+  const email = req.auth?.user?.email?.toLowerCase();
+
+  if (!email && !isLogin) {
     const login = new URL("/login", req.nextUrl);
     login.searchParams.set("from", pathname);
     return NextResponse.redirect(login);
   }
 
-  if (req.auth && isLogin) {
+  if (email && isLogin) {
     return NextResponse.redirect(new URL("/", req.nextUrl));
   }
 
@@ -22,5 +24,7 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|mak-dark.webp|mak-light.webp).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|apple-touch-icon.png|icon.*\\.png|mak-.*\\.webp|images/).*)",
+  ],
 };
