@@ -1,0 +1,28 @@
+---
+description: MAK / maziz.me visual and voice system for every UI in this repo
+alwaysApply: true
+---
+
+# MAK brand system
+
+Read `design-system/mak-chat/MASTER.md` before writing UI. Tokens live in `assets/design-tokens.css` and `assets/brand.css`. Preview: `preview/index.html`.
+
+## Visual lock
+
+- Canvas dark `#06090F` / light `#F3F6FB`. Never pure black or white as the page.
+- Accent teal `#2EE6D6` dark / `#0E8F86` light. CTA gold `#E8B86D` dark / `#B8860B` light. Gold is primary actions only. No purple, no neon glow, no gradient text.
+- Display: Syne. Body: Inter. Mono (logs, chips, traces): JetBrains Mono.
+- Buttons are `rounded-full`, min-height 44px. Primary = gold fill. Secondary = teal outline. Ghost = hairline.
+- Cards use corner brackets, not generic drop-shadow boxes. Featured cards may use a gold→teal gradient edge.
+- Glass: 18px blur, 1px accent-tinted border, inner 1px highlight.
+- Motion: `cubic-bezier(0.16,1,0.3,1)`, 180/320/700ms, transform and opacity only.
+
+## Chat mapping
+
+- Send button = gold. Voice dock = gold mic. Knowledge/RAG widget = teal circle + live pip.
+- Assistant bubble: elevated + hairline. User bubble: teal-tinted. Grounded reply: accent border + “Direct answer” eyebrow.
+- Tool traces look like `SYSTEM_HEALTH.LOG` (`> retrieval · hybrid + pgvector`, status `READY` in accent).
+
+## Voice
+
+Direct, concrete, backend-first. No “seamless / unleash / elevate”. Do not invent a US address. Logo files in `assets/logos/` — do not recolor.

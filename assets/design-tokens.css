@@ -1,0 +1,84 @@
+/**
+ * MAK brand tokens — extracted from maziz.me
+ * Apply `.dark` on <html> for the default product personality.
+ * Light is the same system on ice-blue paper.
+ */
+
+:root {
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-syne: "Syne", var(--font-inter), sans-serif;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-syne);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+
+  --color-bg-base: #f3f6fb;
+  --color-bg-elevated: #ffffff;
+  --color-text-primary: #0b1220;
+  --color-text-secondary: #4a5a70;
+  --color-accent: #0e8f86;
+  --color-accent-hover: #0b736c;
+  --color-gold: #b8860b;
+  --color-gold-hover: #9a7009;
+  --color-border-default: #d5deea;
+  --color-border-elevated: #c7d2e1;
+  --color-selection-bg: rgba(14, 143, 134, 0.28);
+  --color-selection-text: #0b1220;
+  --surface-glass-bg: hsla(0, 0%, 100%, 0.72);
+  --surface-glass-border: rgba(14, 143, 134, 0.18);
+
+  --color-live: #22c55e;
+  --color-status-dot: #ef4444;
+  --color-danger: #e11d48;
+  --color-constellation-teal: rgba(14, 143, 134, 0.45);
+  --color-constellation-gold: rgba(184, 134, 11, 0.35);
+
+  --blur-glass: 18px;
+  --container-width-default: 1200px;
+  --liquid-accent-opacity: 0.18;
+  --motion-duration-fast: 180ms;
+  --motion-duration-normal: 320ms;
+  --motion-duration-slow: 700ms;
+  --motion-easing-default: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-easing-out: ease-out;
+  --nav-height: 4.5rem;
+  --pointer-x: 50%;
+  --pointer-y: 18%;
+  --radius-full: 9999px;
+  --radius-lg: 1.25rem;
+  --radius-md: 0.75rem;
+  --radius-sm: 0.35rem;
+  --section-spacing-y: 7rem;
+  --z-below: -1;
+  --z-default: 1;
+  --z-above: 10;
+  --z-nav: 50;
+  --z-modal: 100;
+
+  color-scheme: light;
+}
+
+.dark {
+  --color-bg-base: #06090f;
+  --color-bg-elevated: #0c121c;
+  --color-text-primary: #e8eef7;
+  --color-text-secondary: #8b9bb4;
+  --color-accent: #2ee6d6;
+  --color-accent-hover: #7afff3;
+  --color-gold: #e8b86d;
+  --color-gold-hover: #f3cc8a;
+  --color-border-default: rgba(46, 230, 214, 0.16);
+  --color-border-elevated: rgba(46, 230, 214, 0.28);
+  --color-selection-bg: rgba(46, 230, 214, 0.28);
+  --color-selection-text: #06090f;
+  --surface-glass-bg: rgba(8, 14, 24, 0.62);
+  --surface-glass-border: rgba(46, 230, 214, 0.18);
+  --color-constellation-teal: rgba(46, 230, 214, 0.55);
+  --color-constellation-gold: rgba(232, 184, 109, 0.4);
+  color-scheme: dark;
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-text);
+}
