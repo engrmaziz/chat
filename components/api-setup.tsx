@@ -18,12 +18,16 @@ export function ApiSetup({
   const [baseUrl, setBaseUrl] = useState(seed.baseUrl);
   const [completionsUrl, setCompletionsUrl] = useState(seed.completionsUrl);
   const [apiKey, setApiKey] = useState(seed.apiKey);
+  const [model, setModel] = useState(seed.model);
   const [syncPath, setSyncPath] = useState(true);
   const [error, setError] = useState("");
 
   const ready = useMemo(
-    () => Boolean(baseUrl.trim() && completionsUrl.trim() && apiKey.trim()),
-    [baseUrl, completionsUrl, apiKey],
+    () =>
+      Boolean(
+        baseUrl.trim() && completionsUrl.trim() && apiKey.trim() && model.trim(),
+      ),
+    [baseUrl, completionsUrl, apiKey, model],
   );
 
   function onBase(value: string) {
@@ -47,10 +51,15 @@ export function ApiSetup({
       setError("API key is required. Requests use Authorization: Bearer <key>.");
       return;
     }
+    if (!model.trim()) {
+      setError("Model is required.");
+      return;
+    }
     onSave({
       baseUrl: baseUrl.trim().replace(/\/+$/, ""),
       completionsUrl: completionsUrl.trim(),
       apiKey: apiKey.trim(),
+      model: model.trim(),
     });
   }
 
@@ -90,6 +99,18 @@ export function ApiSetup({
               setCompletionsUrl(e.target.value);
             }}
             placeholder="https://api.maziz.me/v1/chat/completions"
+            autoComplete="off"
+            required
+          />
+        </label>
+
+        <label className="mt-4 block text-sm font-medium">
+          Model
+          <input
+            className="input mt-2 font-mono text-sm"
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            placeholder="qwen3-coder"
             autoComplete="off"
             required
           />

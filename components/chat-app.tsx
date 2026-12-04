@@ -137,7 +137,7 @@ export function ChatApp({
           Authorization: `Bearer ${config.apiKey}`,
         },
         body: JSON.stringify({
-          model: DEFAULT_MODEL,
+          model: config.model || DEFAULT_MODEL,
           stream: true,
           completionsUrl: config.completionsUrl,
           messages: pending.messages
@@ -217,7 +217,7 @@ export function ChatApp({
                       ? {
                           ...m,
                           content:
-                            "No tokens in 45s. Check the LiteLLM key, model name (default gpt-4o), and that api.maziz.me is up.",
+                            "No tokens in 45s. Check the LiteLLM key, model name (default qwen3-coder), and that api.maziz.me is up.",
                         }
                       : m,
                   ),

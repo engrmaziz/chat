@@ -80,7 +80,7 @@ flowchart LR
 |---|---|
 | Base URL | `https://api.maziz.me` |
 | Completions URL | `https://api.maziz.me/v1/chat/completions` |
-| Model | `gpt-4o` |
+| Model | `qwen3-coder` |
 
 The operator can change base URL and completions URL after login. Changing the base URL rewrites the completions path to `{base}/v1/chat/completions` unless the completions field is edited independently.
 
@@ -277,7 +277,7 @@ Content-Type: application/json
 
 ```json
 {
-  "model": "gpt-4o",
+  "model": "qwen3-coder",
   "stream": true,
   "completionsUrl": "https://api.maziz.me/v1/chat/completions",
   "messages": [
@@ -295,7 +295,7 @@ Content-Type: application/json
 Accept: text/event-stream
 
 {
-  "model": "gpt-4o",
+  "model": "qwen3-coder",
   "stream": true,
   "messages": [{ "role": "user", "content": "Status of retrieval." }]
 }
