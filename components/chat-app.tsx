@@ -120,11 +120,18 @@ export function ChatApp({
 
     const controller = new AbortController();
     abortRef.current = controller;
+    let timedOut = false;
+    const watchdog = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 45_000);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         signal: controller.signal,
+        credentials: "same-origin",
+        cache: "no-store",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${config.apiKey}`,
@@ -139,9 +146,13 @@ export function ChatApp({
         }),
       });
 
-      if (!response.ok || !response.body) {
-        const errText = await response.text();
+      if (!response.ok) {
+        const errText = await readErrorBody(response);
         throw new Error(errText || `HTTP ${response.status}`);
+      }
+
+      if (!response.body) {
+        throw new Error("Empty response from /api/chat.");
       }
 
       const reader = response.body.getReader();
@@ -151,6 +162,7 @@ export function ChatApp({
 
       const paint = (chunk: string) => {
         assembled += chunk;
+        window.clearTimeout(watchdog);
         persist((prev) =>
           prev.map((t) =>
             t.id === pending.id
@@ -174,27 +186,47 @@ export function ChatApp({
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           const trimmed = line.trim();
-          if (!trimmed.startsWith("data:")) continue;
+          if (!trimmed || trimmed.startsWith(":")) continue;
+          if (!trimmed.startsWith("data:")) {
+            const maybeJson = parseCompletionJson(trimmed);
+            if (maybeJson.error) throw new Error(maybeJson.error);
+            if (maybeJson.text) paint(maybeJson.text);
+            continue;
+          }
           const data = trimmed.slice(5).trim();
           if (data === "[DONE]") continue;
-          try {
-            const json = JSON.parse(data) as {
-              choices?: Array<{ delta?: { content?: string }; message?: { content?: string } }>;
-            };
-            const piece =
-              json.choices?.[0]?.delta?.content ?? json.choices?.[0]?.message?.content ?? "";
-            if (piece) paint(piece);
-          } catch {
-            if (data) paint(data);
-          }
+          const parsed = parseCompletionJson(data);
+          if (parsed.error) throw new Error(parsed.error);
+          if (parsed.text) paint(parsed.text);
         }
       }
 
       if (!assembled) {
-        paint("The model returned an empty completion.");
+        paint("The model returned an empty completion. Check the model name and API key.");
       }
     } catch (error) {
-      if ((error as Error).name === "AbortError") return;
+      if ((error as Error).name === "AbortError") {
+        if (!timedOut) return;
+        persist((prev) =>
+          prev.map((t) =>
+            t.id === pending.id
+              ? {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === assistantMessage.id && !m.content
+                      ? {
+                          ...m,
+                          content:
+                            "No tokens in 45s. Check the LiteLLM key, model name (default gpt-4o), and that api.maziz.me is up.",
+                        }
+                      : m,
+                  ),
+                }
+              : t,
+          ),
+        );
+        return;
+      }
       const message = error instanceof Error ? error.message : "Request failed.";
       persist((prev) =>
         prev.map((t) =>
@@ -211,6 +243,7 @@ export function ChatApp({
         ),
       );
     } finally {
+      window.clearTimeout(watchdog);
       setStreaming(false);
       abortRef.current = null;
       const latest = readThreads();
@@ -247,4 +280,39 @@ export function ChatApp({
       onOpenSettings={() => setSetupOpen(true)}
     />
   );
+}
+
+async function readErrorBody(response: Response) {
+  const raw = await Promise.race([
+    response.text(),
+    new Promise<string>((resolve) => {
+      window.setTimeout(() => resolve(""), 4000);
+    }),
+  ]);
+  if (!raw) return `HTTP ${response.status}`;
+  const parsed = parseCompletionJson(raw);
+  return parsed.error || raw.slice(0, 2000);
+}
+
+function parseCompletionJson(raw: string): { text?: string; error?: string } {
+  try {
+    const json = JSON.parse(raw) as {
+      error?: { message?: string } | string;
+      choices?: Array<{
+        delta?: { content?: string };
+        message?: { content?: string };
+      }>;
+    };
+    if (typeof json.error === "string" && json.error.trim()) {
+      return { error: json.error };
+    }
+    if (json.error && typeof json.error === "object" && json.error.message) {
+      return { error: json.error.message };
+    }
+    const piece =
+      json.choices?.[0]?.delta?.content ?? json.choices?.[0]?.message?.content ?? "";
+    return piece ? { text: piece } : {};
+  } catch {
+    return {};
+  }
 }
