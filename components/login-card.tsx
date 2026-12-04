@@ -57,9 +57,6 @@ export function LoginCard({
             Continue with Google
           </button>
         </form>
-        <p className="mt-5 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[color:var(--color-text-secondary)]">
-          Allowlist · {allowedEmail}
-        </p>
       </section>
     </main>
   );
